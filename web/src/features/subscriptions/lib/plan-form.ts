@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import type { TFunction } from 'i18next'
 import { z } from 'zod'
 
-import { parseQuotaFromDollars, quotaUnitsToDollars } from '@/lib/format'
+import { getCurrencyDisplay } from '@/lib/currency'
 
 import type { SubscriptionPlan, PlanPayload } from '../types'
 
@@ -28,6 +28,8 @@ export function getPlanFormSchema(t: TFunction) {
     title: z.string().min(1, t('Please enter plan title')),
     subtitle: z.string().optional(),
     price_amount: z.coerce.number().min(0, t('Please enter amount')),
+    currency: z.string().trim().min(1, t('Please enter currency')).max(16),
+    price_exchange_rate: z.coerce.number().min(0.00000001).max(9999999999),
     duration_unit: z.enum(['year', 'month', 'day', 'hour', 'custom']),
     duration_value: z.coerce.number().min(1),
     custom_seconds: z.coerce.number().min(0).optional(),
@@ -45,6 +47,12 @@ export function getPlanFormSchema(t: TFunction) {
     allow_wallet_overflow: z.boolean(),
     max_purchase_per_user: z.coerce.number().min(0),
     total_amount: z.coerce.number().min(0),
+    quota_currency: z
+      .string()
+      .trim()
+      .min(1, t('Please enter currency'))
+      .max(16),
+    quota_exchange_rate: z.coerce.number().min(0.00000001).max(9999999999),
     upgrade_group: z.string().optional(),
     downgrade_group: z.string().optional(),
     stripe_price_id: z.string().optional(),
@@ -59,6 +67,8 @@ export const PLAN_FORM_DEFAULTS: PlanFormValues = {
   title: '',
   subtitle: '',
   price_amount: 0,
+  currency: 'USD',
+  price_exchange_rate: 1,
   duration_unit: 'month',
   duration_value: 1,
   custom_seconds: 0,
@@ -70,6 +80,8 @@ export const PLAN_FORM_DEFAULTS: PlanFormValues = {
   allow_wallet_overflow: true,
   max_purchase_per_user: 0,
   total_amount: 0,
+  quota_currency: 'USD',
+  quota_exchange_rate: 1,
   upgrade_group: '',
   downgrade_group: '',
   stripe_price_id: '',
@@ -82,6 +94,8 @@ export function planToFormValues(plan: SubscriptionPlan): PlanFormValues {
     title: plan.title || '',
     subtitle: plan.subtitle || '',
     price_amount: Number(plan.price_amount || 0),
+    currency: plan.currency || 'USD',
+    price_exchange_rate: Number(plan.price_exchange_rate || 1),
     duration_unit: plan.duration_unit || 'month',
     duration_value: Number(plan.duration_value || 1),
     custom_seconds: Number(plan.custom_seconds || 0),
@@ -92,7 +106,12 @@ export function planToFormValues(plan: SubscriptionPlan): PlanFormValues {
     allow_balance_pay: plan.allow_balance_pay !== false,
     allow_wallet_overflow: plan.allow_wallet_overflow !== false,
     max_purchase_per_user: Number(plan.max_purchase_per_user || 0),
-    total_amount: quotaUnitsToDollars(Number(plan.total_amount || 0)),
+    total_amount: quotaUnitsToPlanAmount(
+      Number(plan.total_amount || 0),
+      Number(plan.quota_exchange_rate || 1)
+    ),
+    quota_currency: plan.quota_currency || 'USD',
+    quota_exchange_rate: Number(plan.quota_exchange_rate || 1),
     upgrade_group: plan.upgrade_group || '',
     downgrade_group: plan.downgrade_group || '',
     stripe_price_id: plan.stripe_price_id || '',
@@ -106,7 +125,8 @@ export function formValuesToPlanPayload(values: PlanFormValues): PlanPayload {
     plan: {
       ...values,
       price_amount: Number(values.price_amount || 0),
-      currency: 'USD',
+      currency: values.currency.trim().toUpperCase(),
+      price_exchange_rate: Number(values.price_exchange_rate || 1),
       duration_value: Number(values.duration_value || 0),
       custom_seconds: Number(values.custom_seconds || 0),
       quota_reset_period: values.quota_reset_period || 'never',
@@ -116,9 +136,27 @@ export function formValuesToPlanPayload(values: PlanFormValues): PlanPayload {
           : 0,
       sort_order: Number(values.sort_order || 0),
       max_purchase_per_user: Number(values.max_purchase_per_user || 0),
-      total_amount: parseQuotaFromDollars(Number(values.total_amount || 0)),
+      total_amount: planAmountToQuotaUnits(
+        Number(values.total_amount || 0),
+        Number(values.quota_exchange_rate || 1)
+      ),
+      quota_currency: values.quota_currency.trim().toUpperCase(),
+      quota_exchange_rate: Number(values.quota_exchange_rate || 1),
       upgrade_group: values.upgrade_group || '',
       downgrade_group: values.downgrade_group || '',
     },
   }
+}
+
+function quotaPerUnit(): number {
+  const value = getCurrencyDisplay().config.quotaPerUnit
+  return value > 0 ? value : 500000
+}
+
+function quotaUnitsToPlanAmount(units: number, exchangeRate: number): number {
+  return (units / quotaPerUnit()) * exchangeRate
+}
+
+function planAmountToQuotaUnits(amount: number, exchangeRate: number): number {
+  return Math.round((amount / exchangeRate) * quotaPerUnit())
 }

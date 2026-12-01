@@ -90,6 +90,20 @@ afterEach(() => {
 })
 
 describe('shared status query deduplication', () => {
+  test.each(['New API', 'DeepCloud'])(
+    'shows the distribution site name when the status still uses %s',
+    async (legacyName) => {
+      stubStatusEndpoint(legacyName)
+      const queryClient = createQueryClient()
+
+      await ensureStatus(queryClient)
+
+      expect(useSystemConfigStore.getState().config.systemName).toBe(
+        'API 分发站'
+      )
+    }
+  )
+
   test.each(['cold', 'stale'] as const)(
     'deduplicates %s cache requests across guards and hook consumers',
     async (cacheState) => {

@@ -155,7 +155,7 @@ const APP_TEMPLATES: Array<
     url: 'https://github.com/stitionai/devika',
   },
   {
-    name: 'Cherry Studio',
+    name: 'DeepLab 智能体',
     description: 'Multi-model desktop chat client',
     category: 'Chat',
     url: 'https://cherry-ai.com',

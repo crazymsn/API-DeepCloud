@@ -24,6 +24,12 @@ https://github.com/QuantumNous/new-api
 Modified versions must not misrepresent the origin of the software and must
 mark their changes in accordance with AGPLv3 Section 7(c).
 
+==== API-DeepCloud Modifications ====
+
+API-DeepCloud is a modified distribution of New API. On 2026-12-01, this
+distribution updated the site branding, subscription currencies and checkout,
+wallet layout, and API key controls.
+
 ==== Third-Party Notices ====
 
 This product includes third-party open source software. Copyright notices and

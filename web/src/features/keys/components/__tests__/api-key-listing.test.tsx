@@ -420,6 +420,19 @@ it('keeps expired status when the server refuses reactivation', async () => {
   expect(post).not.toHaveBeenCalled()
 })
 
+it('limits the API key overflow menu to copying the key and deleting', async () => {
+  localStorage.setItem(
+    'status',
+    JSON.stringify({ chats: [{ Playground: 'https://example.com' }] })
+  )
+  await renderKeysPage()
+  await userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+  const menu = await screen.findByRole('menu')
+  expect(within(menu).getAllByRole('menuitem')).toHaveLength(2)
+  expect(within(menu).getByRole('menuitem', { name: 'Copy Key' })).toBeVisible()
+  expect(within(menu).getByRole('menuitem', { name: 'Delete' })).toBeVisible()
+})
+
 it.each([true, false])(
   'fetches a full key only on explicit copy and honors permission success=%s',
   async (success) => {

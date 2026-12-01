@@ -3,6 +3,7 @@ package model
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"sync"
@@ -163,7 +164,10 @@ type SubscriptionPlan struct {
 
 	// Display money amount (follow existing code style: float64 for money)
 	PriceAmount float64 `json:"price_amount" gorm:"type:decimal(10,6);not null;default:0"`
-	Currency    string  `json:"currency" gorm:"type:varchar(8);not null;default:'USD'"`
+	Currency    string  `json:"currency" gorm:"type:varchar(16);not null;default:'USD'"`
+	// PriceExchangeRate is the number of payment-currency units equal to one USD.
+	// It is used when a user redeems a plan from the internal USD wallet.
+	PriceExchangeRate float64 `json:"price_exchange_rate" gorm:"type:decimal(18,8);not null;default:1"`
 
 	DurationUnit  string `json:"duration_unit" gorm:"type:varchar(16);not null;default:'month'"`
 	DurationValue int    `json:"duration_value" gorm:"type:int;not null;default:1"`
@@ -192,6 +196,9 @@ type SubscriptionPlan struct {
 
 	// Total quota (amount in quota units, 0 = unlimited)
 	TotalAmount int64 `json:"total_amount" gorm:"type:bigint;not null;default:0"`
+	// TotalAmount remains stored in the gateway's internal quota units.
+	QuotaCurrency     string  `json:"quota_currency" gorm:"type:varchar(16);not null;default:'USD'"`
+	QuotaExchangeRate float64 `json:"quota_exchange_rate" gorm:"type:decimal(18,8);not null;default:1"`
 
 	// Quota reset period for plan
 	QuotaResetPeriod        string `json:"quota_reset_period" gorm:"type:varchar(16);default:'never'"`
@@ -219,6 +226,18 @@ func (p *SubscriptionPlan) NormalizeDefaults() {
 	}
 	if p.AllowWalletOverflow == nil {
 		p.AllowWalletOverflow = common.GetPointer(true)
+	}
+	if strings.TrimSpace(p.Currency) == "" {
+		p.Currency = "USD"
+	}
+	if p.PriceExchangeRate <= 0 {
+		p.PriceExchangeRate = 1
+	}
+	if strings.TrimSpace(p.QuotaCurrency) == "" {
+		p.QuotaCurrency = "USD"
+	}
+	if p.QuotaExchangeRate <= 0 {
+		p.QuotaExchangeRate = 1
 	}
 }
 
@@ -514,7 +533,7 @@ func CreateUserSubscriptionFromPlanTx(tx *gorm.DB, userId int, plan *Subscriptio
 			return nil, common.NewMessage("Purchase limit for this plan has been reached")
 		}
 	}
-	nowUnix := GetDBTimestamp()
+	nowUnix := getDBTimestamp(tx)
 	now := time.Unix(nowUnix, 0)
 	endUnix, err := calcPlanEndTime(now, plan)
 	if err != nil {
@@ -754,16 +773,20 @@ func AdminBindSubscription(userId int, planId int, sourceNote string) (*common.M
 	return nil, nil
 }
 
-func calcSubscriptionBalanceQuota(priceAmount float64) (int, error) {
+func calcSubscriptionBalanceQuota(priceAmount float64, priceExchangeRate float64) (int, error) {
 	if priceAmount <= 0 {
 		return 0, nil
 	}
-	if common.QuotaPerUnit <= 0 {
+	if !(common.QuotaPerUnit > 0) || math.IsInf(common.QuotaPerUnit, 0) ||
+		!(priceExchangeRate > 0) || math.IsInf(priceExchangeRate, 0) {
 		return 0, common.NewMessage("Quota unit is misconfigured")
 	}
-	quota := decimal.NewFromFloat(priceAmount).
+	quota, remainder := decimal.NewFromFloat(priceAmount).
 		Mul(decimal.NewFromFloat(common.QuotaPerUnit)).
-		Ceil()
+		QuoRem(decimal.NewFromFloat(priceExchangeRate), 0)
+	if remainder.IsPositive() {
+		quota = quota.Add(decimal.NewFromInt(1))
+	}
 	return common.WalletQuotaFromDecimalStrict(quota)
 }
 
@@ -792,7 +815,7 @@ func PurchaseSubscriptionWithBalance(userId int, planId int) error {
 			return common.NewMessage("This plan does not allow balance redemption")
 		}
 
-		requiredQuota, err := calcSubscriptionBalanceQuota(plan.PriceAmount)
+		requiredQuota, err := calcSubscriptionBalanceQuota(plan.PriceAmount, plan.PriceExchangeRate)
 		if err != nil {
 			return err
 		}

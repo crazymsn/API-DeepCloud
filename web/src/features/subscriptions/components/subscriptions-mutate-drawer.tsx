@@ -63,7 +63,6 @@ import {
 } from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
 import { getPaymentErrorTranslation } from '@/features/wallet/lib/payment'
-import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import { handleServerError } from '@/lib/handle-server-error'
 
 import {
@@ -98,9 +97,6 @@ export function SubscriptionsMutateDrawer({
   const { t } = useTranslation()
   const isEdit = !!currentRow?.plan?.id
   const { triggerRefresh } = useSubscriptions()
-  const { meta: currencyMeta } = getCurrencyDisplay()
-  const tokensOnly = currencyMeta.kind === 'tokens'
-  const currencyLabel = getCurrencyLabel()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [groupOptions, setGroupOptions] = useState<string[]>([])
   const [creatingPancakeProduct, setCreatingPancakeProduct] = useState(false)
@@ -158,7 +154,8 @@ export function SubscriptionsMutateDrawer({
   const pancakeCreateReady =
     typeof watchedTitle === 'string' &&
     watchedTitle.trim().length > 0 &&
-    Number(watchedPrice ?? 0) > 0
+    Number(watchedPrice ?? 0) > 0 &&
+    form.watch('currency').trim().toUpperCase() === 'USD'
 
   const onSubmit = async (values: PlanFormValues) => {
     setIsSubmitting(true)
@@ -363,25 +360,66 @@ export function SubscriptionsMutateDrawer({
 
                 <FormField
                   control={form.control}
+                  name='currency'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Payment Currency')}</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder='CNY' maxLength={16} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name='price_exchange_rate'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Payment Currency Rate')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type='number'
+                          min={0.00000001}
+                          step='any'
+                          onChange={(event) =>
+                            field.onChange(
+                              Number.parseFloat(event.target.value) || 0
+                            )
+                          }
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {t(
+                          'Payment currency units per 1 USD for balance redemption.'
+                        )}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name='total_amount'
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        {t('Quota ({{currency}})', { currency: currencyLabel })}
+                        {t('Quota ({{currency}})', {
+                          currency: form.watch('quota_currency') || 'USD',
+                        })}
                       </FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           type='number'
                           min={0}
-                          step={tokensOnly ? 1 : 0.01}
-                          placeholder={
-                            tokensOnly
-                              ? t('Enter quota in tokens')
-                              : t('Enter quota in {{currency}}', {
-                                  currency: currencyLabel,
-                                })
-                          }
+                          step='any'
+                          placeholder={t('Enter quota in {{currency}}', {
+                            currency: form.watch('quota_currency') || 'USD',
+                          })}
                           onChange={(e) =>
                             field.onChange(
                               Number.parseFloat(e.target.value) || 0
@@ -392,6 +430,49 @@ export function SubscriptionsMutateDrawer({
                       <FormDescription>
                         {t(
                           'Total quota included in the plan, usable per billing period. 0 means unlimited.'
+                        )}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name='quota_currency'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Quota Currency')}</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder='USD' maxLength={16} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name='quota_exchange_rate'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Quota Currency Rate')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type='number'
+                          min={0.00000001}
+                          step='any'
+                          onChange={(event) =>
+                            field.onChange(
+                              Number.parseFloat(event.target.value) || 0
+                            )
+                          }
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {t(
+                          'Quota currency units per 1 USD. Example: 50 USD quota uses rate 1.'
                         )}
                       </FormDescription>
                       <FormMessage />

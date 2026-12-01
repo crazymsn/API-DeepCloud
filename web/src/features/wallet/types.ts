@@ -120,6 +120,9 @@ export interface WaffoPayMethod {
  * Topup configuration information
  */
 export interface TopupInfo {
+  waffo_currency?: string
+  waffo_unit_price?: number
+  waffo_pancake_unit_price?: number
   /** Whether online topup is enabled */
   enable_online_topup: boolean
   /** Whether Stripe topup is enabled */

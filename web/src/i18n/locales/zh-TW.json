@@ -1,5 +1,7 @@
 {
   "translation": {
+    "US dollars": "美元",
+    "Subscription history": "歷史訂閱",
     "360": "360",
     "1000": "1000",
     "10000": "10000",
@@ -325,7 +327,7 @@
     "Add each model or tag you want to include.": "新增您想包含的每個模型或標籤。",
     "Add FAQ": "新增問答",
     "Add from available models...": "從可用模型中新增...",
-    "Add Funds": "增加資金",
+    "Add Funds": "額度儲值",
     "Add group": "新增分組",
     "Add Group": "新增分組",
     "Add group rate limit": "新增組速率限制",
@@ -2981,8 +2983,6 @@
     "footer.columns.related.links.newApiKeyTool": "new-api-key-tool",
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "相關項目",
-    "footer.defaultCopyright": "版權所有。",
-    "footer.new\u0061pi.projectAttributionSuffix": "版權所有，由項目貢獻者設計與開發。",
     "For a stronger password": "讓密碼更強",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "進階自訂渠道僅對 /v1/responses 且不做協定轉換的路由生效。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "對於 2025 年 5 月 10 日之後新增的渠道，在部署時無需從模型名稱中移除 \".\"",
@@ -7818,6 +7818,17 @@
     "Zhipu V4": "智譜 V4",
     "Zoom": "縮放",
     "Plugin routes": "外掛路由",
-    "{{on}} of {{total}} on": "已開啟 {{on}}/{{total}}"
+    "{{on}} of {{total}} on": "已開啟 {{on}}/{{total}}",
+    "Agent Link": "Agent Link",
+    "Payment Currency": "支付幣種",
+    "Payment Currency Rate": "支付幣種匯率",
+    "Quota Currency": "額度單位",
+    "Quota Currency Rate": "額度單位匯率",
+    "Please enter currency": "請輸入幣種",
+    "Payment currency units per 1 USD for balance redemption.": "使用餘額購買時，每 1 美元對應的支付幣種數量。",
+    "Quota currency units per 1 USD. Example: 50 USD quota uses rate 1.": "每 1 美元對應的額度單位數量。美元額度的匯率填 1。",
+    "Currency code cannot exceed 16 characters": "幣種或額度單位最多為 16 位元組",
+    "Invalid exchange rate": "匯率無效",
+    "Invalid quota amount": "額度無效"
   }
 }

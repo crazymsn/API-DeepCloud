@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { act, render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { createInstance } from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -27,8 +28,110 @@ import zh from '@/i18n/locales/zh.json'
 import { api } from '@/lib/api'
 
 import { RechargeFormCard } from '../components/recharge-form-card'
+import { SubscriptionPlansCard } from '../components/subscription-plans-card'
 
 const i18n = createInstance()
+
+it('lets users select a plan, see its payment methods on the page and confirm the chosen payment', async () => {
+  const history = ['expired', 'cancelled'].map((status, index) => ({
+    subscription: {
+      id: index + 641,
+      plan_id: 1,
+      status,
+      end_time: 1,
+      amount_total: 0,
+    },
+  }))
+  vi.spyOn(api, 'get').mockImplementation(async (url) => ({
+    data: {
+      success: true,
+      data: url.endsWith('/plans')
+        ? [
+            {
+              plan: {
+                id: 1,
+                title: '基础月度套餐',
+                total_amount: 25_000_000,
+                quota_currency: 'USD',
+                price_amount: 100,
+                currency: 'CNY',
+                duration_unit: 'month',
+                duration_value: 1,
+              },
+            },
+            {
+              plan: {
+                id: 2,
+                title: '标准月度套餐',
+                total_amount: 100_000_000,
+                quota_currency: 'USD',
+                price_amount: 300,
+                currency: 'CNY',
+                duration_unit: 'month',
+                duration_value: 1,
+              },
+            },
+          ]
+        : { subscriptions: [], all_subscriptions: history },
+    },
+  }))
+  const post = vi
+    .spyOn(api, 'post')
+    .mockResolvedValue({ data: { message: 'error' } })
+  const client = new QueryClient()
+  render(
+    <QueryClientProvider client={client}>
+      <I18nextProvider i18n={i18n}>
+        <SubscriptionPlansCard
+          topupInfo={{
+            enable_online_topup: true,
+            enable_stripe_topup: false,
+            pay_methods: [
+              { type: 'alipay', name: '支付宝' },
+              { type: 'wxpay', name: '微信' },
+            ],
+            min_topup: 1,
+            stripe_min_topup: 1,
+            amount_options: [],
+            discount: {},
+          }}
+        />
+      </I18nextProvider>
+    </QueryClientProvider>
+  )
+  const quota = await screen.findByText('50 美元')
+  const price = screen.getByText('支付 100 元')
+  expect(
+    quota.compareDocumentPosition(price) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy()
+  const disclosure = screen.getByRole('button', { name: '历史订阅 (2)' })
+  expect(disclosure).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.queryByText(/#641/)).toBeNull()
+  fireEvent.click(disclosure)
+  expect(screen.getByText(/#641/)).toBeVisible()
+  expect(screen.getByText(/#642/)).toBeVisible()
+  fireEvent.click(disclosure)
+  const first = screen.getByRole('button', { name: /基础月度套餐/ })
+  const second = screen.getByRole('button', { name: /标准月度套餐/ })
+  expect(first).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(second)
+  expect(first).toHaveAttribute('aria-pressed', 'false')
+  expect(second).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: '支付宝' })).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: '微信' }))
+  const dialog = within(await screen.findByRole('dialog'))
+  expect(dialog.getByText('标准月度套餐')).toBeVisible()
+  expect(dialog.getByText('300 元')).toBeVisible()
+  expect(dialog.getByText('微信')).toBeVisible()
+  expect(post).not.toHaveBeenCalled()
+  await act(async () =>
+    fireEvent.click(dialog.getByRole('button', { name: '确认付款' }))
+  )
+  expect(post).toHaveBeenCalledWith('/api/subscription/epay/pay', {
+    plan_id: 2,
+    payment_method: 'wxpay',
+  })
+})
 
 beforeEach(async () => {
   await i18n.use(initReactI18next).init({
@@ -108,19 +211,20 @@ it.each([
         />
       </I18nextProvider>
     )
+    expect(screen.getByText('额度充值')).toBeVisible()
     expect(screen.getByRole('button', { name: /^100 / })).toHaveTextContent(
-      `优惠 20%支付 ${paid} • 节省 ${saved}`
+      `优惠 20%支付 ${paid} 元 • 节省 ${saved} 元`
     )
     expect(screen.getByRole('button', { name: /^20 / })).toHaveTextContent(
-      `支付 ${full}`
+      `20 美元支付 ${full} 元`
     )
     expect(screen.getByPlaceholderText('最低 1')).toBeVisible()
     await act(() => i18n.changeLanguage('en'))
     expect(screen.getByRole('button', { name: /^100 / })).toHaveTextContent(
-      `20% OFFPay ${paid} • Save ${saved}`
+      `20% OFFPay ${paid} CNY • Save ${saved} CNY`
     )
     expect(screen.getByRole('button', { name: /^20 / })).toHaveTextContent(
-      `Pay ${full}`
+      `20 USDPay ${full} CNY`
     )
     expect(screen.getByPlaceholderText('Minimum 1')).toBeVisible()
   }

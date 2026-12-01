@@ -54,6 +54,8 @@
 
 </div>
 
+> **API-DeepCloud** is a modified distribution of [New API](https://github.com/QuantumNous/new-api). See [NOTICE](./NOTICE) for upstream attribution and the downstream changes. The deployment image for this distribution is `crazymsn/api:alex`.
+
 ---
 
 ## 📝 Project Description

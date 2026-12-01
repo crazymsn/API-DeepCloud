@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"math"
 	"strconv"
 	"strings"
 
@@ -137,6 +138,43 @@ type AdminUpsertSubscriptionPlanRequest struct {
 	Plan model.SubscriptionPlan `json:"plan"`
 }
 
+func normalizeSubscriptionPlanPricing(plan *model.SubscriptionPlan) {
+	plan.Currency = strings.ToUpper(strings.TrimSpace(plan.Currency))
+	if plan.Currency == "" {
+		plan.Currency = "USD"
+	}
+	if plan.PriceExchangeRate == 0 {
+		plan.PriceExchangeRate = 1
+	}
+	plan.QuotaCurrency = strings.ToUpper(strings.TrimSpace(plan.QuotaCurrency))
+	if plan.QuotaCurrency == "" {
+		plan.QuotaCurrency = "USD"
+	}
+	if plan.QuotaExchangeRate == 0 {
+		plan.QuotaExchangeRate = 1
+	}
+}
+
+func validateSubscriptionPlanPricing(plan *model.SubscriptionPlan) error {
+	if len(plan.Currency) > 16 || len(plan.QuotaCurrency) > 16 {
+		return common.NewMessage("Currency code cannot exceed 16 characters")
+	}
+	if !validSubscriptionExchangeRate(plan.PriceExchangeRate) {
+		return common.NewMessage("Invalid exchange rate")
+	}
+	if !validSubscriptionExchangeRate(plan.QuotaExchangeRate) {
+		return common.NewMessage("Invalid exchange rate")
+	}
+	if plan.TotalAmount > int64(common.MaxWalletQuota) {
+		return common.NewMessage("Invalid quota amount")
+	}
+	return nil
+}
+
+func validSubscriptionExchangeRate(rate float64) bool {
+	return !math.IsNaN(rate) && rate >= 0.00000001 && rate <= 9999999999
+}
+
 func AdminCreateSubscriptionPlan(c *gin.Context) {
 	if !requirePaymentCompliance(c) {
 		return
@@ -160,10 +198,7 @@ func AdminCreateSubscriptionPlan(c *gin.Context) {
 		common.ApiErrorT(c, "Price cannot exceed 9999")
 		return
 	}
-	if req.Plan.Currency == "" {
-		req.Plan.Currency = "USD"
-	}
-	req.Plan.Currency = "USD"
+	normalizeSubscriptionPlanPricing(&req.Plan)
 	if req.Plan.AllowBalancePay == nil {
 		req.Plan.AllowBalancePay = common.GetPointer(true)
 	}
@@ -182,6 +217,10 @@ func AdminCreateSubscriptionPlan(c *gin.Context) {
 	}
 	if req.Plan.TotalAmount < 0 {
 		common.ApiErrorT(c, "Total quota cannot be negative")
+		return
+	}
+	if err := validateSubscriptionPlanPricing(&req.Plan); err != nil {
+		common.ApiError(c, err)
 		return
 	}
 	req.Plan.UpgradeGroup = strings.TrimSpace(req.Plan.UpgradeGroup)
@@ -240,10 +279,7 @@ func AdminUpdateSubscriptionPlan(c *gin.Context) {
 		return
 	}
 	req.Plan.Id = id
-	if req.Plan.Currency == "" {
-		req.Plan.Currency = "USD"
-	}
-	req.Plan.Currency = "USD"
+	normalizeSubscriptionPlanPricing(&req.Plan)
 	if req.Plan.DurationUnit == "" {
 		req.Plan.DurationUnit = model.SubscriptionDurationMonth
 	}
@@ -256,6 +292,10 @@ func AdminUpdateSubscriptionPlan(c *gin.Context) {
 	}
 	if req.Plan.TotalAmount < 0 {
 		common.ApiErrorT(c, "Total quota cannot be negative")
+		return
+	}
+	if err := validateSubscriptionPlanPricing(&req.Plan); err != nil {
+		common.ApiError(c, err)
 		return
 	}
 	req.Plan.UpgradeGroup = strings.TrimSpace(req.Plan.UpgradeGroup)
@@ -285,6 +325,7 @@ func AdminUpdateSubscriptionPlan(c *gin.Context) {
 			"subtitle":                   req.Plan.Subtitle,
 			"price_amount":               req.Plan.PriceAmount,
 			"currency":                   req.Plan.Currency,
+			"price_exchange_rate":        req.Plan.PriceExchangeRate,
 			"duration_unit":              req.Plan.DurationUnit,
 			"duration_value":             req.Plan.DurationValue,
 			"custom_seconds":             req.Plan.CustomSeconds,
@@ -295,6 +336,8 @@ func AdminUpdateSubscriptionPlan(c *gin.Context) {
 			"waffo_pancake_product_id":   req.Plan.WaffoPancakeProductId,
 			"max_purchase_per_user":      req.Plan.MaxPurchasePerUser,
 			"total_amount":               req.Plan.TotalAmount,
+			"quota_currency":             req.Plan.QuotaCurrency,
+			"quota_exchange_rate":        req.Plan.QuotaExchangeRate,
 			"upgrade_group":              req.Plan.UpgradeGroup,
 			"downgrade_group":            req.Plan.DowngradeGroup,
 			"quota_reset_period":         req.Plan.QuotaResetPeriod,

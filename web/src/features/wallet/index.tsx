@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SectionPageLayout } from '@/components/layout'
@@ -31,6 +31,7 @@ import { PaymentConfirmDialog } from './components/dialogs/payment-confirm-dialo
 import { TransferDialog } from './components/dialogs/transfer-dialog'
 import { RechargeFormCard } from './components/recharge-form-card'
 import { SubscriptionPlansCard } from './components/subscription-plans-card'
+import { walletAlignedCardClassName } from './components/wallet-payment-options'
 import { WalletStatsCard } from './components/wallet-stats-card'
 import { DEFAULT_DISCOUNT_RATE, PAYMENT_TYPES } from './constants'
 import {
@@ -84,12 +85,26 @@ export function Wallet(props: WalletProps) {
   const { currency } = useSystemConfig()
   const { topupInfo, presetAmounts, loading: topupLoading } = useTopupInfo()
 
-  // Calculate effective exchange rate - when display type is USD, use rate of 1
-  const effectiveUsdExchangeRate = useMemo(() => {
-    return currency?.quotaDisplayType === 'USD'
-      ? 1
-      : currency?.usdExchangeRate || 1
-  }, [currency?.quotaDisplayType, currency?.usdExchangeRate])
+  const paymentType =
+    selectedPaymentMethod?.type || getDefaultPaymentType(topupInfo)
+  const inputUnit = currency.quotaDisplayType === 'TOKENS' ? 'Tokens' : 'USD'
+  let paymentUnit = 'CNY'
+  let priceRatio = Number(status?.price) || 1
+  switch (paymentType) {
+    case PAYMENT_TYPES.STRIPE:
+      paymentUnit = 'USD'
+      priceRatio = Number(status?.stripe_unit_price) || 1
+      break
+    case PAYMENT_TYPES.WAFFO:
+      paymentUnit = topupInfo?.waffo_currency || 'USD'
+      priceRatio = topupInfo?.waffo_unit_price || 1
+      break
+    case PAYMENT_TYPES.WAFFO_PANCAKE:
+      paymentUnit = 'USD'
+      priceRatio = topupInfo?.waffo_pancake_unit_price || 1
+      break
+  }
+  if (inputUnit === 'Tokens') priceRatio /= currency.quotaPerUnit
   const {
     amount: paymentAmount,
     calculating,
@@ -293,12 +308,16 @@ export function Wallet(props: WalletProps) {
             <div
               className={
                 showSubscriptionPanel
-                  ? 'grid gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] xl:items-start'
+                  ? 'grid gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] xl:grid-rows-[auto_auto_auto_1fr] xl:gap-y-0'
                   : 'grid gap-4'
               }
             >
-              <div id='wallet-add-funds' className='scroll-mt-4'>
+              <div
+                id='wallet-add-funds'
+                className={`scroll-mt-4 ${showSubscriptionPanel ? walletAlignedCardClassName : ''}`}
+              >
                 <RechargeFormCard
+                  alignWithSubscriptions={showSubscriptionPanel}
                   topupInfo={topupInfo}
                   presetAmounts={presetAmounts}
                   selectedPreset={selectedPreset}
@@ -315,8 +334,9 @@ export function Wallet(props: WalletProps) {
                   redeeming={redeeming}
                   topupLink={topupInfo?.topup_link}
                   loading={topupLoading}
-                  priceRatio={(status?.price as number) || 1}
-                  usdExchangeRate={effectiveUsdExchangeRate}
+                  priceRatio={priceRatio}
+                  inputUnit={inputUnit}
+                  paymentUnit={paymentUnit}
                   onOpenBilling={() => setBillingDialogOpen(true)}
                   creemProducts={topupInfo?.creem_products}
                   enableCreemTopup={topupInfo?.enable_creem_topup}
@@ -332,6 +352,7 @@ export function Wallet(props: WalletProps) {
               </div>
 
               <SubscriptionPlansCard
+                alignWithRecharge={showSubscriptionPanel}
                 topupInfo={topupInfo}
                 onAvailabilityChange={handleSubscriptionAvailabilityChange}
                 userQuota={user?.quota}
@@ -362,7 +383,8 @@ export function Wallet(props: WalletProps) {
         calculating={calculating}
         processing={processing || waffoProcessing || pancakeProcessing}
         discountRate={getDiscountRate()}
-        usdExchangeRate={effectiveUsdExchangeRate}
+        inputUnit={inputUnit}
+        paymentUnit={paymentUnit}
       />
 
       <TransferDialog

@@ -64,7 +64,7 @@ export default defineConfig(({ envMode }) => {
     },
     html: {
       template: './index.html',
-      favicon: './public/favicon.ico',
+      favicon: './public/deepcloud-logo.jpg',
     },
     server: {
       host: '0.0.0.0',

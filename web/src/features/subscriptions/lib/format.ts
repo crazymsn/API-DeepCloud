@@ -18,9 +18,28 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { TFunction } from 'i18next'
 
+import { getCurrencyDisplay } from '@/lib/currency'
 import dayjs from '@/lib/dayjs'
+import { formatNumber } from '@/lib/format'
 
 import type { SubscriptionPlan } from '../types'
+
+function planUnit(code: string | undefined, t?: TFunction) {
+  if (!code || code === 'USD') return t ? t('US dollars') : 'USD'
+  return code === 'CNY' && t ? t('CNY') : code
+}
+
+export function formatPlanPrice(plan: SubscriptionPlan, t?: TFunction): string {
+  return `${formatNumber(plan.price_amount)} ${planUnit(plan.currency, t)}`
+}
+
+export function formatPlanQuota(plan: SubscriptionPlan, t: TFunction): string {
+  if (!plan.total_amount) return t('Unlimited')
+  const { config } = getCurrencyDisplay()
+  const amount =
+    (plan.total_amount / config.quotaPerUnit) * (plan.quota_exchange_rate || 1)
+  return `${formatNumber(amount)} ${planUnit(plan.quota_currency, t)}`
+}
 
 export function formatDuration(
   plan: Partial<SubscriptionPlan>,

@@ -113,6 +113,23 @@ function EmptyAboutState() {
   )
 }
 
+function AboutUpstreamNotice() {
+  return (
+    <p className='text-muted-foreground mx-auto max-w-6xl px-4 py-6 text-center text-sm'>
+      Frontend design and development by{' '}
+      <a
+        href='https://github.com/QuantumNous/new-api'
+        target='_blank'
+        rel='noopener noreferrer'
+        className='text-primary hover:underline'
+      >
+        New API
+      </a>{' '}
+      contributors.
+    </p>
+  )
+}
+
 export function About() {
   const { t } = useTranslation()
   const { data, isLoading } = useQuery({
@@ -142,6 +159,7 @@ export function About() {
     return (
       <PublicLayout>
         <EmptyAboutState />
+        <AboutUpstreamNotice />
       </PublicLayout>
     )
   }
@@ -155,6 +173,7 @@ export function About() {
           title={t('About')}
           sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts'
         />
+        <AboutUpstreamNotice />
       </PublicLayout>
     )
   }
@@ -168,6 +187,7 @@ export function About() {
           content={rawContent}
           className='prose-neutral dark:prose-invert max-w-none'
         />
+        <AboutUpstreamNotice />
       </PublicLayout>
     )
   }
@@ -181,6 +201,7 @@ export function About() {
           className='prose-neutral dark:prose-invert max-w-none'
         />
       </div>
+      <AboutUpstreamNotice />
     </PublicLayout>
   )
 }

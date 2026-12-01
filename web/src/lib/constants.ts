@@ -21,8 +21,20 @@ For commercial licensing, please contact support@quantumnous.com
  */
 
 // System Configuration Defaults
-export const DEFAULT_SYSTEM_NAME = 'New API'
-export const DEFAULT_LOGO = '/logo.png'
+export const DEFAULT_SYSTEM_NAME = 'API 分发站'
+export const DEFAULT_LOGO = '/deepcloud-logo.jpg'
+
+export function resolveSystemName(name: unknown): string {
+  if (
+    typeof name !== 'string' ||
+    !name ||
+    name === 'New API' ||
+    name === 'DeepCloud'
+  ) {
+    return DEFAULT_SYSTEM_NAME
+  }
+  return name
+}
 
 // LocalStorage Keys
 export const STORAGE_KEYS = {

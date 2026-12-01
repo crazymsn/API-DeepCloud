@@ -452,9 +452,14 @@ export const STATIC_I18N_KEYS = [
   'Weekly',
   'Monthly',
 
-  // CC Switch dialog
-  'Import to CC Switch',
-  'Open CC Switch',
+  'Agent Link',
+  'Payment Currency',
+  'Payment Currency Rate',
+  'Quota Currency',
+  'Quota Currency Rate',
+  'Please enter currency',
+  'Payment currency units per 1 USD for balance redemption.',
+  'Quota currency units per 1 USD. Example: 50 USD quota uses rate 1.',
   'Primary Model',
   'Haiku Model',
   'Sonnet Model',

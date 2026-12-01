@@ -9,6 +9,34 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestSubscriptionBalancePurchaseUsesPaymentCurrencyRate(t *testing.T) {
+	truncateTables(t)
+	previousQuotaPerUnit := common.QuotaPerUnit
+	common.QuotaPerUnit = 500000
+	t.Cleanup(func() { common.QuotaPerUnit = previousQuotaPerUnit })
+
+	user := insertUserForPaymentGuardTest(t, 931, 10_000_000)
+	plan := SubscriptionPlan{
+		Title:             "100 CNY for 50 USD of quota",
+		PriceAmount:       100,
+		Currency:          "CNY",
+		PriceExchangeRate: 7.3,
+		QuotaCurrency:     "USD",
+		QuotaExchangeRate: 1,
+		TotalAmount:       25_000_000,
+		Enabled:           true,
+	}
+	require.NoError(t, DB.Create(&plan).Error)
+	InvalidateSubscriptionPlanCache(plan.Id)
+	t.Cleanup(func() { InvalidateSubscriptionPlanCache(plan.Id) })
+
+	require.NoError(t, PurchaseSubscriptionWithBalance(user.Id, plan.Id))
+	assert.Equal(t, 3_150_684, getUserQuotaForPaymentGuardTest(t, user.Id))
+	var subscription UserSubscription
+	require.NoError(t, DB.Where("user_id = ? AND plan_id = ?", user.Id, plan.Id).First(&subscription).Error)
+	assert.Equal(t, int64(25_000_000), subscription.AmountTotal)
+}
+
 func insertUserForPaymentGuardTest(t *testing.T, id int, quota int) *User {
 	t.Helper()
 	user := &User{
