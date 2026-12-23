@@ -43,6 +43,21 @@ export type TopNavLink = {
  *   about: true
  * }
  */
+function normalizeExternalHttpUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return trimmed
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
 export function useTopNavLinks(): TopNavLink[] {
   const { t } = useTranslation()
   const { status } = useStatus()
@@ -57,6 +72,8 @@ export function useTopNavLinks(): TopNavLink[] {
 
   // Documentation link (may be external)
   const docsLink: string | undefined = status?.docs_link as string | undefined
+  const deeplabLink = normalizeExternalHttpUrl(status?.deeplab_link)
+  const agentLink = normalizeExternalHttpUrl(status?.agent_link)
 
   const isAuthed = !!auth?.user
 
@@ -77,6 +94,13 @@ export function useTopNavLinks(): TopNavLink[] {
   if (pricing && typeof pricing === 'object' && pricing.enabled) {
     const requiresAuth = pricing.requireAuth && !isAuthed
     links.push({ title: t('Model Square'), href: '/pricing', requiresAuth })
+  }
+
+  if (deeplabLink) {
+    links.push({ title: 'DeepLab', href: deeplabLink, external: true })
+  }
+  if (agentLink) {
+    links.push({ title: 'Agent-Link', href: agentLink, external: true })
   }
 
   // Rankings

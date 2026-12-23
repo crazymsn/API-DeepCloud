@@ -7842,6 +7842,13 @@
     "Quota currency units per 1 USD. Example: 50 USD quota uses rate 1.": "Quota currency units per 1 USD. Example: 50 USD quota uses rate 1.",
     "Currency code cannot exceed 16 characters": "Currency code cannot exceed 16 characters",
     "Invalid exchange rate": "Invalid exchange rate",
-    "Invalid quota amount": "Invalid quota amount"
+    "Invalid quota amount": "Invalid quota amount",
+    "DeepLab": "DeepLab",
+    "Agent-Link": "Agent-Link",
+    "DeepLab Link": "Ссылка DeepLab",
+    "Agent-Link URL": "URL Agent-Link",
+    "External link for DeepLab in the top navigation bar. Leave empty to hide.": "Внешняя ссылка для DeepLab в верхней панели навигации. Оставьте пустым, чтобы скрыть.",
+    "External link for Agent-Link in the top navigation bar. Leave empty to hide.": "Внешняя ссылка для Agent-Link в верхней панели навигации. Оставьте пустым, чтобы скрыть.",
+    "Please enter a valid HTTP(S) URL": "Введите корректный HTTP(S) URL"
   }
 }

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"sort"
 	"strconv"
@@ -222,6 +223,17 @@ func UpdateOption(c *gin.Context) {
 		if err := service.ValidateTaskArtifactBaseURL(option.Value.(string)); err != nil {
 			common.ApiError(c, err)
 			return
+		}
+	}
+	if option.Key == "general_setting.deeplab_link" || option.Key == "general_setting.agent_link" {
+		trimmed := strings.TrimSpace(option.Value.(string))
+		option.Value = trimmed
+		if trimmed != "" {
+			u, err := url.Parse(trimmed)
+			if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+				common.ApiErrorT(c, "Please enter a valid HTTP(S) URL")
+				return
+			}
 		}
 	}
 	switch option.Key {

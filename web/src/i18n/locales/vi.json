@@ -7842,6 +7842,13 @@
     "Quota currency units per 1 USD. Example: 50 USD quota uses rate 1.": "Quota currency units per 1 USD. Example: 50 USD quota uses rate 1.",
     "Currency code cannot exceed 16 characters": "Currency code cannot exceed 16 characters",
     "Invalid exchange rate": "Invalid exchange rate",
-    "Invalid quota amount": "Invalid quota amount"
+    "Invalid quota amount": "Invalid quota amount",
+    "DeepLab": "DeepLab",
+    "Agent-Link": "Agent-Link",
+    "DeepLab Link": "Liên kết DeepLab",
+    "Agent-Link URL": "URL Agent-Link",
+    "External link for DeepLab in the top navigation bar. Leave empty to hide.": "Liên kết ngoài cho DeepLab trên thanh điều hướng trên cùng. Để trống để ẩn.",
+    "External link for Agent-Link in the top navigation bar. Leave empty to hide.": "Liên kết ngoài cho Agent-Link trên thanh điều hướng trên cùng. Để trống để ẩn.",
+    "Please enter a valid HTTP(S) URL": "Vui lòng nhập URL HTTP(S) hợp lệ"
   }
 }

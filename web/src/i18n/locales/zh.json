@@ -7842,6 +7842,13 @@
     "Quota currency units per 1 USD. Example: 50 USD quota uses rate 1.": "每 1 美元对应的额度单位数量。美元额度的汇率填 1。",
     "Currency code cannot exceed 16 characters": "币种或额度单位最多为 16 字节",
     "Invalid exchange rate": "汇率无效",
-    "Invalid quota amount": "额度无效"
+    "Invalid quota amount": "额度无效",
+    "DeepLab": "DeepLab",
+    "Agent-Link": "Agent-Link",
+    "DeepLab Link": "DeepLab 链接",
+    "Agent-Link URL": "Agent-Link 链接",
+    "External link for DeepLab in the top navigation bar. Leave empty to hide.": "顶栏中 DeepLab 的跳转网址，留空则隐藏。",
+    "External link for Agent-Link in the top navigation bar. Leave empty to hide.": "顶栏中 Agent-Link 的跳转网址，留空则隐藏。",
+    "Please enter a valid HTTP(S) URL": "请输入有效的 HTTP(S) 网址"
   }
 }

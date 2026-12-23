@@ -47,6 +47,17 @@ import { useSettingsForm } from '../hooks/use-settings-form'
 import { useUpdateOption } from '../hooks/use-update-option'
 import { isValidTaskPublicAddress } from './task-public-address'
 
+function isValidOptionalHttpUrl(value: string): boolean {
+  const trimmed = value.trim()
+  if (!trimmed) return true
+  try {
+    const parsed = new URL(trimmed)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
 const _systemInfoSchema = z.object({
   SystemName: z.string().min(1),
   ServerAddress: z.string().optional(),
@@ -61,6 +72,8 @@ const _systemInfoSchema = z.object({
   HomePageContent: z.string().optional(),
   general_setting: z.object({
     docs_link: z.string(),
+    deeplab_link: z.string().refine(isValidOptionalHttpUrl),
+    agent_link: z.string().refine(isValidOptionalHttpUrl),
   }),
   legal: z.object({
     user_agreement: z.string().optional(),
@@ -93,6 +106,8 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
     HomePageContent: normalizeValue(defaultValues.HomePageContent),
     general_setting: {
       docs_link: normalizeValue(defaultValues.general_setting?.docs_link),
+      deeplab_link: normalizeValue(defaultValues.general_setting?.deeplab_link),
+      agent_link: normalizeValue(defaultValues.general_setting?.agent_link),
     },
     legal: {
       user_agreement: normalizeValue(defaultValues.legal?.user_agreement),
@@ -121,6 +136,12 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
     HomePageContent: z.string().optional(),
     general_setting: z.object({
       docs_link: z.string(),
+      deeplab_link: z.string().refine(isValidOptionalHttpUrl, {
+        error: () => t('Please enter a valid HTTP(S) URL'),
+      }),
+      agent_link: z.string().refine(isValidOptionalHttpUrl, {
+        error: () => t('Please enter a valid HTTP(S) URL'),
+      }),
     }),
     legal: z.object({
       user_agreement: z.string().optional(),
@@ -141,6 +162,11 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
           let v = normalizeValue(value)
           if (key === 'ServerAddress' || key === 'TaskPublicAddress') {
             v = v.replace(/\/+$/, '')
+          } else if (
+            key === 'general_setting.deeplab_link' ||
+            key === 'general_setting.agent_link'
+          ) {
+            v = v.trim()
           }
           await updateOption.mutateAsync({
             key,
@@ -257,6 +283,50 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                     </FormControl>
                     <FormDescription>
                       {t('Link to your documentation site')}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name='general_setting.deeplab_link'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('DeepLab Link')}</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder='https://deeplab.meding.site'
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      {t(
+                        'External link for DeepLab in the top navigation bar. Leave empty to hide.'
+                      )}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name='general_setting.agent_link'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Agent-Link URL')}</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder='https://link.meding.site'
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      {t(
+                        'External link for Agent-Link in the top navigation bar. Leave empty to hide.'
+                      )}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
