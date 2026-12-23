@@ -215,7 +215,7 @@ export function PublicHeader(props: PublicHeaderProps) {
             )}
           >
             {/* Logo */}
-            <div className='@container/system-brand flex min-w-0 shrink-0 items-center gap-1'>
+            <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'>
               <Link
                 to={homeUrl}
                 className='group flex min-w-0 items-center gap-2.5'
@@ -238,7 +238,7 @@ export function PublicHeader(props: PublicHeaderProps) {
             </div>
 
             {/* Desktop nav */}
-            <div className='hidden min-w-0 flex-1 items-center justify-end gap-0.5 lg:flex'>
+            <div className='hidden min-w-0 items-center gap-0.5 lg:flex'>
               <div className='flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
                 {links.map((link) => {
                   const isActive = pathname === link.href
