@@ -7849,6 +7849,9 @@
     "Agent-Link URL": "URL Agent-Link",
     "External link for DeepLab in the top navigation bar. Leave empty to hide.": "Внешняя ссылка для DeepLab в верхней панели навигации. Оставьте пустым, чтобы скрыть.",
     "External link for Agent-Link in the top navigation bar. Leave empty to hide.": "Внешняя ссылка для Agent-Link в верхней панели навигации. Оставьте пустым, чтобы скрыть.",
-    "Please enter a valid HTTP(S) URL": "Введите корректный HTTP(S) URL"
+    "Please enter a valid HTTP(S) URL": "Введите корректный HTTP(S) URL",
+    "Model Leaderboard": "Рейтинг моделей",
+    "Model Leaderboard URL": "URL рейтинга моделей",
+    "External link for Model Leaderboard in the top navigation bar. Leave empty to hide.": "Внешняя ссылка на рейтинг моделей в верхней панели навигации. Оставьте пустым, чтобы скрыть."
   }
 }

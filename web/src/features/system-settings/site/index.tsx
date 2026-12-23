@@ -36,6 +36,7 @@ const defaultSiteSettings: SiteSettings = {
   ServerAddress: '',
   TaskPublicAddress: '',
   'general_setting.docs_link': '',
+  'general_setting.model_leaderboard_link': '',
   'general_setting.deeplab_link': '',
   'general_setting.agent_link': '',
   'legal.user_agreement': '',

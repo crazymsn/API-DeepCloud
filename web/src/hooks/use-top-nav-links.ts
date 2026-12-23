@@ -72,6 +72,9 @@ export function useTopNavLinks(): TopNavLink[] {
 
   // Documentation link (may be external)
   const docsLink: string | undefined = status?.docs_link as string | undefined
+  const modelLeaderboardLink = normalizeExternalHttpUrl(
+    status?.model_leaderboard_link
+  )
   const deeplabLink = normalizeExternalHttpUrl(status?.deeplab_link)
   const agentLink = normalizeExternalHttpUrl(status?.agent_link)
 
@@ -96,6 +99,13 @@ export function useTopNavLinks(): TopNavLink[] {
     links.push({ title: t('Model Square'), href: '/pricing', requiresAuth })
   }
 
+  if (modelLeaderboardLink) {
+    links.push({
+      title: t('Model Leaderboard'),
+      href: modelLeaderboardLink,
+      external: true,
+    })
+  }
   if (deeplabLink) {
     links.push({ title: 'DeepLab', href: deeplabLink, external: true })
   }

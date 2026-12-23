@@ -73,6 +73,7 @@ func GetStatus(c *gin.Context) {
 		"turnstile_check":             common.TurnstileCheckEnabled,
 		"turnstile_site_key":          common.TurnstileSiteKey,
 		"docs_link":                   operation_setting.GetGeneralSetting().DocsLink,
+		"model_leaderboard_link":      operation_setting.GetGeneralSetting().ModelLeaderboardLink,
 		"deeplab_link":                operation_setting.GetGeneralSetting().DeepLabLink,
 		"agent_link":                  operation_setting.GetGeneralSetting().AgentLink,
 		"quota_per_unit":              common.QuotaPerUnit,

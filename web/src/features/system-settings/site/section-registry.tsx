@@ -45,6 +45,8 @@ const SITE_SECTIONS = [
           TaskPublicAddress: settings.TaskPublicAddress,
           general_setting: {
             docs_link: settings['general_setting.docs_link'],
+            model_leaderboard_link:
+              settings['general_setting.model_leaderboard_link'],
             deeplab_link: settings['general_setting.deeplab_link'],
             agent_link: settings['general_setting.agent_link'],
           },

@@ -72,6 +72,7 @@ const _systemInfoSchema = z.object({
   HomePageContent: z.string().optional(),
   general_setting: z.object({
     docs_link: z.string(),
+    model_leaderboard_link: z.string().refine(isValidOptionalHttpUrl),
     deeplab_link: z.string().refine(isValidOptionalHttpUrl),
     agent_link: z.string().refine(isValidOptionalHttpUrl),
   }),
@@ -106,6 +107,9 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
     HomePageContent: normalizeValue(defaultValues.HomePageContent),
     general_setting: {
       docs_link: normalizeValue(defaultValues.general_setting?.docs_link),
+      model_leaderboard_link: normalizeValue(
+        defaultValues.general_setting?.model_leaderboard_link
+      ),
       deeplab_link: normalizeValue(defaultValues.general_setting?.deeplab_link),
       agent_link: normalizeValue(defaultValues.general_setting?.agent_link),
     },
@@ -136,6 +140,9 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
     HomePageContent: z.string().optional(),
     general_setting: z.object({
       docs_link: z.string(),
+      model_leaderboard_link: z.string().refine(isValidOptionalHttpUrl, {
+        error: () => t('Please enter a valid HTTP(S) URL'),
+      }),
       deeplab_link: z.string().refine(isValidOptionalHttpUrl, {
         error: () => t('Please enter a valid HTTP(S) URL'),
       }),
@@ -163,6 +170,7 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
           if (key === 'ServerAddress' || key === 'TaskPublicAddress') {
             v = v.replace(/\/+$/, '')
           } else if (
+            key === 'general_setting.model_leaderboard_link' ||
             key === 'general_setting.deeplab_link' ||
             key === 'general_setting.agent_link'
           ) {
@@ -283,6 +291,28 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                     </FormControl>
                     <FormDescription>
                       {t('Link to your documentation site')}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name='general_setting.model_leaderboard_link'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Model Leaderboard URL')}</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder='https://artificialanalysis.ai/zh/models'
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      {t(
+                        'External link for Model Leaderboard in the top navigation bar. Leave empty to hide.'
+                      )}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

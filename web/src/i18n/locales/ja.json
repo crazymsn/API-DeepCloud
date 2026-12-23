@@ -7849,6 +7849,9 @@
     "Agent-Link URL": "Agent-Link URL",
     "External link for DeepLab in the top navigation bar. Leave empty to hide.": "上部ナビゲーションバーの DeepLab 外部リンク。空欄にすると非表示になります。",
     "External link for Agent-Link in the top navigation bar. Leave empty to hide.": "上部ナビゲーションバーの Agent-Link 外部リンク。空欄にすると非表示になります。",
-    "Please enter a valid HTTP(S) URL": "有効な HTTP(S) URL を入力してください"
+    "Please enter a valid HTTP(S) URL": "有効な HTTP(S) URL を入力してください",
+    "Model Leaderboard": "モデルランキング",
+    "Model Leaderboard URL": "モデルランキング URL",
+    "External link for Model Leaderboard in the top navigation bar. Leave empty to hide.": "上部ナビゲーションバーのモデルランキング外部リンク。空欄にすると非表示になります。"
   }
 }

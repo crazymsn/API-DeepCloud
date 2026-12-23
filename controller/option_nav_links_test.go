@@ -17,9 +17,11 @@ func TestTopNavExternalLinkOptions(t *testing.T) {
 	modelManagementDB(t, "sqlite", "")
 
 	gs := operation_setting.GetGeneralSetting()
+	origLeaderboard := gs.ModelLeaderboardLink
 	origDeepLab := gs.DeepLabLink
 	origAgent := gs.AgentLink
 	t.Cleanup(func() {
+		gs.ModelLeaderboardLink = origLeaderboard
 		gs.DeepLabLink = origDeepLab
 		gs.AgentLink = origAgent
 	})
@@ -31,6 +33,26 @@ func TestTopNavExternalLinkOptions(t *testing.T) {
 		wantOK    bool
 		wantSaved string
 	}{
+		{
+			name:      "model leaderboard valid https trimmed",
+			key:       "general_setting.model_leaderboard_link",
+			value:     "  https://artificialanalysis.ai/zh/models  ",
+			wantOK:    true,
+			wantSaved: "https://artificialanalysis.ai/zh/models",
+		},
+		{
+			name:      "model leaderboard empty hides link",
+			key:       "general_setting.model_leaderboard_link",
+			value:     "  ",
+			wantOK:    true,
+			wantSaved: "",
+		},
+		{
+			name:   "model leaderboard reject javascript scheme",
+			key:    "general_setting.model_leaderboard_link",
+			value:  "javascript:alert(1)",
+			wantOK: false,
+		},
 		{
 			name:      "deeplab valid https trimmed",
 			key:       "general_setting.deeplab_link",
@@ -114,7 +136,10 @@ func TestTopNavExternalLinkOptions(t *testing.T) {
 			require.True(t, status.Success)
 
 			field := "deeplab_link"
-			if tc.key == "general_setting.agent_link" {
+			switch tc.key {
+			case "general_setting.model_leaderboard_link":
+				field = "model_leaderboard_link"
+			case "general_setting.agent_link":
 				field = "agent_link"
 			}
 			assert.Equal(t, tc.wantSaved, status.Data[field])

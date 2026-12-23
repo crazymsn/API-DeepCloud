@@ -225,7 +225,9 @@ func UpdateOption(c *gin.Context) {
 			return
 		}
 	}
-	if option.Key == "general_setting.deeplab_link" || option.Key == "general_setting.agent_link" {
+	if option.Key == "general_setting.model_leaderboard_link" ||
+		option.Key == "general_setting.deeplab_link" ||
+		option.Key == "general_setting.agent_link" {
 		trimmed := strings.TrimSpace(option.Value.(string))
 		option.Value = trimmed
 		if trimmed != "" {

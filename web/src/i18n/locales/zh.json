@@ -7849,6 +7849,9 @@
     "Agent-Link URL": "Agent-Link 链接",
     "External link for DeepLab in the top navigation bar. Leave empty to hide.": "顶栏中 DeepLab 的跳转网址，留空则隐藏。",
     "External link for Agent-Link in the top navigation bar. Leave empty to hide.": "顶栏中 Agent-Link 的跳转网址，留空则隐藏。",
-    "Please enter a valid HTTP(S) URL": "请输入有效的 HTTP(S) 网址"
+    "Please enter a valid HTTP(S) URL": "请输入有效的 HTTP(S) 网址",
+    "Model Leaderboard": "模型排行榜",
+    "Model Leaderboard URL": "模型排行榜链接",
+    "External link for Model Leaderboard in the top navigation bar. Leave empty to hide.": "顶栏中模型排行榜的跳转网址，留空则隐藏。"
   }
 }

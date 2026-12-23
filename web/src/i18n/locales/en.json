@@ -7849,6 +7849,9 @@
     "Agent-Link URL": "Agent-Link URL",
     "External link for DeepLab in the top navigation bar. Leave empty to hide.": "External link for DeepLab in the top navigation bar. Leave empty to hide.",
     "External link for Agent-Link in the top navigation bar. Leave empty to hide.": "External link for Agent-Link in the top navigation bar. Leave empty to hide.",
-    "Please enter a valid HTTP(S) URL": "Please enter a valid HTTP(S) URL"
+    "Please enter a valid HTTP(S) URL": "Please enter a valid HTTP(S) URL",
+    "Model Leaderboard": "Model Leaderboard",
+    "Model Leaderboard URL": "Model Leaderboard URL",
+    "External link for Model Leaderboard in the top navigation bar. Leave empty to hide.": "External link for Model Leaderboard in the top navigation bar. Leave empty to hide."
   }
 }

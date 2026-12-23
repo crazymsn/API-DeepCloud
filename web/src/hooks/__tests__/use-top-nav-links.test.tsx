@@ -42,8 +42,9 @@ afterEach(() => {
 })
 
 describe('useTopNavLinks', () => {
-  it('places DeepLab and Agent-Link immediately after Model Square and before Rankings', () => {
+  it('places Model Leaderboard, DeepLab and Agent-Link immediately after Model Square and before Rankings', () => {
     const { result } = renderNavLinks({
+      model_leaderboard_link: '  https://artificialanalysis.ai/zh/models  ',
       deeplab_link: '  https://deeplab.meding.site  ',
       agent_link: 'https://link.meding.site',
       HeaderNavModules: JSON.stringify({
@@ -59,8 +60,13 @@ describe('useTopNavLinks', () => {
     const titles = result.current.map((link) => link.title)
     const pricingIndex = titles.indexOf('Model Square')
     expect(pricingIndex).toBeGreaterThanOrEqual(0)
-    expect(result.current.slice(pricingIndex, pricingIndex + 4)).toEqual([
+    expect(result.current.slice(pricingIndex, pricingIndex + 5)).toEqual([
       { title: 'Model Square', href: '/pricing', requiresAuth: false },
+      {
+        title: 'Model Leaderboard',
+        href: 'https://artificialanalysis.ai/zh/models',
+        external: true,
+      },
       {
         title: 'DeepLab',
         href: 'https://deeplab.meding.site',
@@ -75,13 +81,15 @@ describe('useTopNavLinks', () => {
     ])
   })
 
-  it('omits empty or non-HTTP(S) DeepLab and Agent-Link URLs', () => {
+  it('omits empty or non-HTTP(S) external nav URLs', () => {
     const { result } = renderNavLinks({
+      model_leaderboard_link: 'ftp://example.com',
       deeplab_link: 'javascript:alert(1)',
       agent_link: '   ',
     })
 
     const titles = result.current.map((link) => link.title)
+    expect(titles).not.toContain('Model Leaderboard')
     expect(titles).not.toContain('DeepLab')
     expect(titles).not.toContain('Agent-Link')
   })

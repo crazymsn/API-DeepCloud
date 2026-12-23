@@ -39,6 +39,7 @@ const STATUS_RELATED_KEYS = new Set([
   'DisplayInCurrencyEnabled',
   'DisplayTokenStatEnabled',
   'general_setting.docs_link',
+  'general_setting.model_leaderboard_link',
   'general_setting.deeplab_link',
   'general_setting.agent_link',
   'general_setting.quota_display_type',

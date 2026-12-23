@@ -7849,6 +7849,9 @@
     "Agent-Link URL": "URL Agent-Link",
     "External link for DeepLab in the top navigation bar. Leave empty to hide.": "Liên kết ngoài cho DeepLab trên thanh điều hướng trên cùng. Để trống để ẩn.",
     "External link for Agent-Link in the top navigation bar. Leave empty to hide.": "Liên kết ngoài cho Agent-Link trên thanh điều hướng trên cùng. Để trống để ẩn.",
-    "Please enter a valid HTTP(S) URL": "Vui lòng nhập URL HTTP(S) hợp lệ"
+    "Please enter a valid HTTP(S) URL": "Vui lòng nhập URL HTTP(S) hợp lệ",
+    "Model Leaderboard": "Bảng xếp hạng mô hình",
+    "Model Leaderboard URL": "URL bảng xếp hạng mô hình",
+    "External link for Model Leaderboard in the top navigation bar. Leave empty to hide.": "Liên kết ngoài cho bảng xếp hạng mô hình trên thanh điều hướng trên cùng. Để trống để ẩn."
   }
 }
